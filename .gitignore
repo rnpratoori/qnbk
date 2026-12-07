@@ -183,3 +183,6 @@ tests/__init__.py
 
 # Images
 data/images/
+
+# Database
+*.db
