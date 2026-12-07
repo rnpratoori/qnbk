@@ -239,7 +239,7 @@ with st.sidebar:
 
     class_filtered_questions = [q for q in questions if (q["meta"].get("class") or "None") in selected_classes]
 
-    all_topics = sorted({q["meta"].get("topic") or "Uncategorized" for q in class_filtered_questions})
+    all_chapters = sorted({q["meta"].get("chapter") or "Uncategorized" for q in class_filtered_questions})
     all_difficulties = sorted({q["meta"].get("difficulty") or "Unknown" for q in class_filtered_questions})
 
     selected_topics = st.multiselect("Topic(s)", all_topics, default=all_topics)
@@ -345,7 +345,7 @@ with st.sidebar:
 # ---------------------------
 filtered = []
 for q in class_filtered_questions:
-    if q["meta"].get("topic") not in selected_topics:
+    if q["meta"].get("chapter") not in selected_chapters:
         continue
     if q["meta"].get("difficulty") not in selected_difficulties:
         continue

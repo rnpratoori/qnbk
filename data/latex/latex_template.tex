@@ -22,6 +22,7 @@
 \setlist*[setmcquestions]{itemsep=1ex, parsep=0.5ex, topsep=0.5ex}
 \setlist*[setmcanswerslist]{itemsep=0.2ex, parsep=0.2ex, topsep=0.2ex}
 
+\usepackage{tasks}
 
 
 % A column type for balanced columns (uses tabularx)
@@ -36,7 +37,6 @@
 \renewcommand{\labelenumii}{\Alph{enumii}.}
 
 % ----------------------------------------------------------
-% TODO
 % Solution toggle (controlled by renderer)
 \newif\ifshowsolution
 %% renderer will replace <<<SHOW_SOLUTIONS_FLAG>>> with exactly \showsolutiontrue or \showsolutionfalse
@@ -45,8 +45,8 @@
 % Define solution environment based on showsolution flag
 \ifshowsolution
   \newenvironment{solution}%
-    {\par\noindent\textbf{\Large Detailed Solutions}\par\bigskip\linespread{1.3}\selectfont}%
-    {\par}%
+    {\par\smallskip\noindent\textbf{Solution Hints}\quad}%
+    {\par\smallskip}%
 \else
   % When showsolution is false, we need to read and discard the environment content
   % Using a simple trick: ignore everything until we hit \end{solution}
@@ -57,16 +57,21 @@
 
 %
 \setlength{\textheight}{9.75in}
+% to make it easier while copy pasting the minus sign
+\DeclareUnicodeCharacter{2212}{-}
 
 \begin{document}
 % \maketitle
 
 \Large
 
-\noindent{\bf <<<TITLE>>>\hfill <<<DATE>>>}
+\Large
+\begin{center}
+  \noindent{ \textbf{SRI PRAKASH VIDYANIKETAN} \\ \bf <<<TITLE>>>\hfill <<<DATE>>>}
+\end{center}
+\hrule
 
 
-\medskip\hrule
 \normalsize
 <<<DIFFICULTY_TOP_BLOCK>>>
 \begin{mcquestions}

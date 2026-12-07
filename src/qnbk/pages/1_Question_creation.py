@@ -43,7 +43,8 @@ def generate_id(directory: Path) -> str:
 
 
 def build_question_dict(
-    topic: str | Path,
+    chapter: str | Path,
+    topic: str,
     class_num: str,
     difficulty: str,
     prev_year: str,
@@ -56,7 +57,8 @@ def build_question_dict(
 ) -> dict:
     """Build structured question dictionary."""
     metadata = {
-        "topic": topic,
+        "chapter": chapter,
+        "topic": topic or "Unsorted",
         "class": class_num,
         "difficulty": difficulty or "",
         "answer": correct_option or "",
@@ -83,33 +85,12 @@ def main() -> None:
 
     output_dir_base = st.text_input("Questions Base Directory", value=str(QUESTIONS_DIR))
 
-    left_col, right_col = st.columns([1, 1], gap="large")
+    st.subheader("Question metadata")
+    chapter = st.text_input("Chapter (e.g. algebra, geometry)", value="")
+    chapter = chapter.strip().capitalize() if chapter else ""
+    class_num = st.selectbox("Class", ["XII", "XI", "X", "IX", "VIII"], index=0)
 
-    with left_col:
-        st.subheader("1. Question Metadata")
-
-        m_col1, m_col2 = st.columns(2)
-        with m_col1:
-            class_num = st.segmented_control(
-                "Class / Grade",
-                ["XI", "XII"],
-                default="XI",
-            )
-            if not class_num:
-                class_num = "XI"
-        with m_col2:
-            difficulty = st.pills(
-                "Difficulty",
-                ["Easy", "Medium", "Hard"],
-                default="Medium",
-            )
-            if not difficulty:
-                difficulty = "Medium"
-
-        topic = st.text_input("Topic / Subject Unit (e.g. Differentiation, Thermodynamics)", value="")
-        topic = topic.strip().capitalize() if topic else ""
-
-        resolved_output_dir = Path(output_dir_base.strip()) / f"Class-{class_num}" / (topic or "General")
+    resolved_output_dir = Path(output_dir_base.strip()) / f"Class-{class_num}" / chapter
 
         col_src1, col_src2 = st.columns(2)
         with col_src1:
@@ -206,6 +187,7 @@ def main() -> None:
                 return
 
         qdict = build_question_dict(
+            chapter=chapter,
             topic=topic,
             class_num=class_num,
             difficulty=difficulty,
