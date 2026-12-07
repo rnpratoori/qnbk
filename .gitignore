@@ -145,6 +145,13 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
+# Aider chat and tag artifacts
+.aider*
+
+# LaTeX / exam artifacts
+*.aux
+test_mcexam.*
+
 # mkdocs documentation
 /site
 
@@ -173,3 +180,9 @@ dmypy.json
 ./__init__.py
 src/__init__.py
 tests/__init__.py
+
+# Images
+data/images/
+
+# Database
+*.db
