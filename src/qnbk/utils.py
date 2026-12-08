@@ -78,7 +78,8 @@ def read_question_file(path: Path, qns_dir: Path = "data") -> dict:
     if not meta:
         meta = {}
     # Have default values for all the required metadata fields.
-    meta.setdefault("topic", "Uncategorized")
+    meta.setdefault("chapter", "Uncategorized")
+    meta.setdefault("topic", "Unsorted")
     meta.setdefault("difficulty", "Unknown")
     meta.setdefault("answer", None)
     meta.setdefault("class", "Unknown")
@@ -118,6 +119,7 @@ def read_question_file(path: Path, qns_dir: Path = "data") -> dict:
 def render_standard_preview(markdown_content: str, height: int = 400):
     """Renders a real-time preview of markdown content with standard MathJax (LaTeX) without chemistry overhead."""
     import json
+
     import streamlit.components.v1 as components
 
     js_content = json.dumps(markdown_content)
@@ -338,7 +340,7 @@ def escape_latex(s: str) -> str:
                 if j != -1:
                     end_idx = j + len(end_str)
                     token = f"@@MATH{token_idx}@@"
-                    replacements[token] = s[i : end_idx]
+                    replacements[token] = s[i:end_idx]
                     token_idx += 1
                     result.append(token)
                     i = end_idx
@@ -422,7 +424,7 @@ def question_to_latex(q: dict, include_options: bool = True) -> tuple[str, str]:
     SINGLE_LINE_THRESH = 65
     has_display_math = any(("$$" in s or r"\[" in s or r"\begin{" in s) for s in options.values())
     total_len = sum(len(s) for s in options.values())
-    
+
     can_horizontal = (not has_display_math) and all(s.strip() for s in options.values())
     use_single_line = can_horizontal and (total_len <= SINGLE_LINE_THRESH)
     use_horizontal = can_horizontal and (SINGLE_LINE_THRESH < total_len <= H_THRESH)
@@ -446,10 +448,12 @@ def question_to_latex(q: dict, include_options: bool = True) -> tuple[str, str]:
         opt_args = []
         mc_text = "\\vspace{-1em}\n\\begin{mcanswers}\n"
         if use_single_line:
-            mc_text += "\\begin{tabular}{p{0.24\\textwidth} p{0.24\\textwidth} p{0.24\\textwidth} p{0.24\\textwidth}}\n"
+            mc_text += (
+                "\\begin{tabular}{p{0.24\\textwidth} p{0.24\\textwidth} p{0.24\\textwidth} p{0.24\\textwidth}}\n"
+            )
         elif use_horizontal:
             mc_text += "\\begin{tabular}{p{0.48\\textwidth} p{0.48\\textwidth}}\n"
-            
+
         for opt_num, (flag, letter) in enumerate(zip(flags, opt_order, strict=False)):
             body = opt_texts[letter]
             opt_args.append(body)
@@ -457,7 +461,7 @@ def question_to_latex(q: dict, include_options: bool = True) -> tuple[str, str]:
                 mc_text += f"\\answernum{{{opt_num + 1}}}~ \\answer[correct]{{{opt_num + 1}}}{{{body}}}"
             else:
                 mc_text += f"\\answernum{{{opt_num + 1}}}~ \\answer{{{opt_num + 1}}}{{{body}}}"
-            
+
             if use_single_line:
                 if opt_num < 3:
                     mc_text += " & "
@@ -470,7 +474,7 @@ def question_to_latex(q: dict, include_options: bool = True) -> tuple[str, str]:
                     mc_text += " \\\\\n"
             else:
                 mc_text += " \\\\\n"
-                
+
         if use_single_line or use_horizontal:
             mc_text += "\\end{tabular}\n"
         mc_text += "\\end{mcanswers}\n\\vspace{-1em}"
@@ -486,5 +490,3 @@ def question_to_latex(q: dict, include_options: bool = True) -> tuple[str, str]:
         solution.append(sol_text_tex)
 
     return "\n".join(s), "\n".join(solution)
-
-

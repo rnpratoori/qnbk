@@ -1,20 +1,19 @@
 """Manage questions and export to LaTeX/PDF with modern UI and preview dialogs."""
 
 import datetime
+import subprocess
 from itertools import groupby
 from pathlib import Path
-import subprocess
 
-from loguru import logger
 import streamlit as st
+from loguru import logger
 
 from qnbk import DEFAULT_LATEX_EXPORT_DIR, DEFAULT_QUESTIONS_DIR, DEFAULT_TEMPLATE_DIR, DEFAULT_TEMPLATE_NAME
 from qnbk.question_index import load_indexed_questions, rebuild_index, upsert_question
 from qnbk.styles import (
-    get_answer_badge_html,
+    get_chapters_badge_html,
     get_class_badge_html,
     get_difficulty_badge_html,
-    get_topic_badge_html,
     inject_custom_css,
 )
 from qnbk.utils import (
@@ -137,11 +136,11 @@ def show_question_dialog(q: dict) -> None:
     meta = q.get("meta", {})
     diff_badge = get_difficulty_badge_html(meta.get("difficulty"))
     class_badge = get_class_badge_html(meta.get("class"))
-    topic_badge = get_topic_badge_html(meta.get("topic"))
+    chapters_badge = get_chapters_badge_html(meta.get("chapter"))
     st.markdown(
         f"""
         <div style="margin-bottom: 1.2rem; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-            {class_badge} {topic_badge} {diff_badge}
+            {class_badge} {chapters_badge} {diff_badge}
         </div>
         """,
         unsafe_allow_html=True,
@@ -180,6 +179,7 @@ def show_question_dialog(q: dict) -> None:
         st.markdown("#### Raw File Content")
         st.code(q.get("body", ""), language="markdown")
 
+
 def edit_question(q: dict) -> None:
     """Opens the question file in the local editor."""
     editor = st.text_input("Select your local editor (e.g., 'code', 'vim', 'nano')", value="code")
@@ -198,9 +198,7 @@ st.caption("Filter questions from your indexed repository, select items, and exp
 
 dir_col, refresh_col, rebuild_col = st.columns([7, 1.2, 1.2], vertical_alignment="bottom")
 with dir_col:
-    QUESTIONS_DIR = Path(
-        st.text_input("Questions directory (relative to project root)", value=str(QUESTIONS_DIR))
-    )
+    QUESTIONS_DIR = Path(st.text_input("Questions directory (relative to project root)", value=str(QUESTIONS_DIR)))
 with refresh_col:
     if st.button("🔄 Refresh", help="Reload question cache", use_container_width=True):
         load_all_questions.clear()
@@ -242,7 +240,7 @@ with st.sidebar:
     all_chapters = sorted({q["meta"].get("chapter") or "Uncategorized" for q in class_filtered_questions})
     all_difficulties = sorted({q["meta"].get("difficulty") or "Unknown" for q in class_filtered_questions})
 
-    selected_topics = st.multiselect("Topic(s)", all_topics, default=all_topics)
+    selected_chapters = st.multiselect("Chapter(s)", all_chapters, default=all_chapters)
 
     # Use modern st.pills for difficulty selection
     selected_difficulties = st.pills(
@@ -370,9 +368,9 @@ for q in class_filtered_questions:
                 except ValueError:
                     pass
         is_recent = last_used_date is not None and last_used_date >= cutoff_date
-        if usage_filter_action == "Hide Recent" and is_recent:
-            continue
-        elif usage_filter_action == "Only Recent" and not is_recent:
+        if (usage_filter_action == "Hide Recent" and is_recent) or (
+            usage_filter_action == "Only Recent" and not is_recent
+        ):
             continue
 
     filtered.append(q)
@@ -457,7 +455,9 @@ with pag_col1:
 with pag_col2:
     start_idx = (current_page - 1) * PAGE_SIZE
     end_idx = min(start_idx + PAGE_SIZE, len(filtered))
-    st.caption(f"Showing **{start_idx + 1}–{end_idx}** of **{len(filtered)}** questions • Page {current_page} of {total_pages}")
+    st.caption(
+        f"Showing **{start_idx + 1}–{end_idx}** of **{len(filtered)}** questions • Page {current_page} of {total_pages}"
+    )
 
 page_slice = filtered[start_idx:end_idx]
 
@@ -475,7 +475,7 @@ for q in page_slice:
     meta = q.get("meta", {})
     diff_badge = get_difficulty_badge_html(meta.get("difficulty"))
     class_badge = get_class_badge_html(meta.get("class"))
-    topic_badge = get_topic_badge_html(meta.get("topic"))
+    chapters_badge = get_chapters_badge_html(meta.get("chapter"))
 
     card_class = "q-card q-card-selected" if is_selected else "q-card"
 
@@ -496,8 +496,8 @@ for q in page_slice:
             st.markdown(
                 f"""
                 <div style="display: flex; gap: 0.4rem; align-items: center; margin-bottom: 0.4rem; flex-wrap: wrap;">
-                    {class_badge} {topic_badge} {diff_badge}
-                    <span class="meta-label">· {q.get('relpath', '')}</span>
+                    {class_badge} {chapters_badge} {diff_badge}
+                    <span class="meta-label">· {q.get("relpath", "")}</span>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -511,12 +511,15 @@ for q in page_slice:
         with row_c3:
             if st.button("🔍", key=f"btn_inspect_{relpath}", use_container_width=False):
                 show_question_dialog(q)
-        
+
         with row_c4:
             if st.button("📝", key=f"btn_edit_{relpath}", use_container_width=False):
                 edit_question(q)
 
-        st.markdown("<hr style='margin: 0.4rem 0 0.85rem 0; border: none; border-top: 1px solid #F1F5F9;'>", unsafe_allow_html=True)
+        st.markdown(
+            "<hr style='margin: 0.4rem 0 0.85rem 0; border: none; border-top: 1px solid #F1F5F9;'>",
+            unsafe_allow_html=True,
+        )
 
 
 # ---------------------------

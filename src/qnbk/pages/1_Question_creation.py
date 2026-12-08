@@ -4,8 +4,8 @@ import json
 import os
 from pathlib import Path
 
-from loguru import logger
 import streamlit as st
+from loguru import logger
 
 from qnbk import DEFAULT_QUESTIONS_DIR
 from qnbk.question_index import upsert_question
@@ -92,89 +92,88 @@ def main() -> None:
 
     resolved_output_dir = Path(output_dir_base.strip()) / f"Class-{class_num}" / chapter
 
-        col_src1, col_src2 = st.columns(2)
-        with col_src1:
-            source = st.text_input("Source Attribution", placeholder="e.g. NCERT, JEE Advanced 2024", value="")
-        with col_src2:
-            prev_year = st.text_input("Exam Years Appeared", placeholder="e.g. 2023, 2024", value="")
+    col_src1, col_src2 = st.columns(2)
+    with col_src1:
+        source = st.text_input("Source Attribution", placeholder="e.g. NCERT, JEE Advanced 2024", value="")
+    with col_src2:
+        prev_year = st.text_input("Exam Years Appeared", placeholder="e.g. 2023, 2024", value="")
 
-        with st.expander("Additional Metadata (JSON)"):
-            extra_meta_text = st.text_area(
-                "Extra JSON attributes",
-                placeholder='{"learning_objective": "LO1", "chapter": 3}',
-                height=70,
-                value="",
-            )
-
-        st.write("---")
-        st.subheader("2. Question Content")
-        question_text = st.text_area(
-            "Question Statement (Markdown & LaTeX)",
-            placeholder="State the problem here. Use \\(...\\) for inline math and \\[...\\] for block equations.",
-            height=180,
+    with st.expander("Additional Metadata (JSON)"):
+        extra_meta_text = st.text_area(
+            "Extra JSON attributes",
+            placeholder='{"learning_objective": "LO1", "chapter": 3}',
+            height=70,
             value="",
         )
 
-        st.markdown("**Options (Leave blank for subjective / open-response):**")
-        opt_cols = st.columns(2)
-        options = []
-        for i in range(4):
-            letter = chr(65 + i)
-            with opt_cols[i % 2]:
-                opt = st.text_input(f"Option {letter}", placeholder=f"Choice {letter}")
-                options.append(opt)
+    st.write("---")
+    st.subheader("2. Question Content")
+    question_text = st.text_area(
+        "Question Statement (Markdown & LaTeX)",
+        placeholder="State the problem here. Use \\(...\\) for inline math and \\[...\\] for block equations.",
+        height=180,
+        value="",
+    )
 
-        options_dict = dict(zip(["A", "B", "C", "D"], options, strict=False))
+    st.markdown("**Options (Leave blank for subjective / open-response):**")
+    opt_cols = st.columns(2)
+    options = []
+    for i in range(4):
+        letter = chr(65 + i)
+        with opt_cols[i % 2]:
+            opt = st.text_input(f"Option {letter}", placeholder=f"Choice {letter}")
+            options.append(opt)
 
-        c_col1, c_col2 = st.columns([1, 1])
-        with c_col1:
-            correct_answers = st.text_input(
-                "Correct Answer Key",
-                placeholder="e.g. B or A, C or formula",
-                help="Option letter(s) (A, B, C, D) or formula text for open response",
-            )
-        with c_col2:
-            generated_file_name = f"q_{generate_id(resolved_output_dir)}.md"
-            filename_override = st.text_input(
-                "Filename",
-                value=generated_file_name,
-                help="Target filename in the designated folder",
-            )
+    options_dict = dict(zip(["A", "B", "C", "D"], options, strict=False))
 
-        solution_text = st.text_area(
-            "Detailed Solution / Explanation",
-            placeholder="Write out steps, derivation, or explanation here...",
-            height=140,
-            value="",
+    c_col1, c_col2 = st.columns([1, 1])
+    with c_col1:
+        correct_answers = st.text_input(
+            "Correct Answer Key",
+            placeholder="e.g. B or A, C or formula",
+            help="Option letter(s) (A, B, C, D) or formula text for open response",
+        )
+    with c_col2:
+        generated_file_name = f"q_{generate_id(resolved_output_dir)}.md"
+        filename_override = st.text_input(
+            "Filename",
+            value=generated_file_name,
+            help="Target filename in the designated folder",
         )
 
-        st.write("")
-        submit = st.button("💾 Save Question File", type="primary", use_container_width=True)
+    solution_text = st.text_area(
+        "Detailed Solution / Explanation",
+        placeholder="Write out steps, derivation, or explanation here...",
+        height=140,
+        value="",
+    )
 
-    with right_col:
-        st.subheader("Live Preview & Syntax Helper")
-        tab_preview, tab_guide = st.tabs(["🧪 Rendered Preview", "📖 Syntax Guide"])
+    st.write("")
+    submit = st.button("💾 Save Question File", type="primary", use_container_width=True)
 
-        with tab_preview:
-            preview_md = f"### Question\n\n{question_text or '*(Question statement will appear here)*'}\n\n"
+    st.subheader("Live Preview & Syntax Helper")
+    tab_preview, tab_guide = st.tabs(["🧪 Rendered Preview", "📖 Syntax Guide"])
 
-            non_empty_opts = {k: v for k, v in options_dict.items() if v and v.strip()}
-            if non_empty_opts:
-                preview_md += "#### Options\n"
-                for label in ["A", "B", "C", "D"]:
-                    opt_val = options_dict.get(label, "")
-                    if opt_val.strip():
-                        is_ans = correct_answers and label in [x.strip().upper() for x in correct_answers.split(",")]
-                        marker = "✓ " if is_ans else "• "
-                        preview_md += f"{marker}**Option {label}**: {opt_val}\n"
+    with tab_preview:
+        preview_md = f"### Question\n\n{question_text or r'*(Question\ statement\ will\ appear\ here)*'}\n\n"
 
-            if solution_text.strip():
-                preview_md += f"\n\n#### Solution\n{solution_text}"
+        non_empty_opts = {k: v for k, v in options_dict.items() if v and v.strip()}
+        if non_empty_opts:
+            preview_md += "#### Options\n"
+            for label in ["A", "B", "C", "D"]:
+                opt_val = options_dict.get(label, "")
+                if opt_val.strip():
+                    is_ans = correct_answers and label in [x.strip().upper() for x in correct_answers.split(",")]
+                    marker = "✓ " if is_ans else "• "
+                    preview_md += f"{marker}**Option {label}**: {opt_val}\n"
 
-            render_question_preview(preview_md, height=580)
+        if solution_text.strip():
+            preview_md += f"\n\n#### Solution\n{solution_text}"
 
-        with tab_guide:
-            syntax_help_panel()
+        render_question_preview(preview_md, height=580)
+
+    with tab_guide:
+        syntax_help_panel()
 
     if submit:
         ensure_output_dir(resolved_output_dir)
