@@ -44,6 +44,7 @@ def init_db(db_path: Path | str) -> None:
                     filename TEXT NOT NULL,
                     full_path TEXT NOT NULL,
                     class TEXT,
+                    chapter TEXT,
                     topic TEXT,
                     difficulty TEXT,
                     answer TEXT,
@@ -60,6 +61,7 @@ def init_db(db_path: Path | str) -> None:
                 """
             )
             conn.execute("CREATE INDEX IF NOT EXISTS idx_class ON questions(class);")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_chapter ON questions(chapter);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_topic ON questions(topic);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_difficulty ON questions(difficulty);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_last_used ON questions(last_used);")
@@ -79,7 +81,8 @@ def row_to_question_dict(row: sqlite3.Row) -> dict[str, Any]:
 
     meta = {
         "class": row["class"] or "Unknown",
-        "topic": row["topic"] or "Uncategorized",
+        "chapter": row["chapter"] or "Uncategorized",
+        "topic": row["topic"] or "Unsorted",
         "difficulty": row["difficulty"] or "Unknown",
         "answer": row["answer"] if row["answer"] is not None else "",
         "prev_year": row["prev_year"] or "",
@@ -138,16 +141,17 @@ def upsert_question(
             conn.execute(
                 """
                 INSERT INTO questions (
-                    relpath, filename, full_path, class, topic, difficulty,
+                    relpath, filename, full_path, class, chapter, topic, difficulty,
                     answer, prev_year, source, last_used, question_text,
                     body, solution, options_json, has_options, updated_at
                 ) VALUES (
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')
                 )
                 ON CONFLICT(relpath) DO UPDATE SET
                     filename = excluded.filename,
                     full_path = excluded.full_path,
                     class = excluded.class,
+                    chapter = excluded.chapter,
                     topic = excluded.topic,
                     difficulty = excluded.difficulty,
                     answer = excluded.answer,
@@ -166,6 +170,7 @@ def upsert_question(
                     full_path.name,
                     str(full_path),
                     meta.get("class", ""),
+                    meta.get("chapter", ""),
                     meta.get("topic", ""),
                     meta.get("difficulty", ""),
                     str(meta.get("answer", "")) if meta.get("answer") is not None else "",
@@ -236,7 +241,8 @@ def rebuild_index(qdir: Path | str, db_path: Path | str | None = None) -> int:
                     f.name,
                     str(f.resolve()),
                     meta.get("class", ""),
-                    meta.get("topic", ""),
+                    meta.get("chapter", "Uncategorized"),
+                    meta.get("topic", "Unsorted"),
                     meta.get("difficulty", ""),
                     str(meta.get("answer", "")) if meta.get("answer") is not None else "",
                     str(meta.get("prev_year", "")) if meta.get("prev_year") is not None else "",
@@ -259,11 +265,11 @@ def rebuild_index(qdir: Path | str, db_path: Path | str | None = None) -> int:
             conn.executemany(
                 """
                 INSERT INTO questions (
-                    relpath, filename, full_path, class, topic, difficulty,
+                    relpath, filename, full_path, class, chapter, topic, difficulty,
                     answer, prev_year, source, last_used, question_text,
                     body, solution, options_json, has_options, updated_at
                 ) VALUES (
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now')
                 );
                 """,
                 rows,

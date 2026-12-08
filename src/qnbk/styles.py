@@ -164,7 +164,7 @@ def inject_custom_css() -> None:
         color: #1D4ED8;
         border: 1px solid #BFDBFE;
       }
-      .badge-topic {
+      .badge-chapter {
         background-color: #F8FAFC;
         color: #334155;
         border: 1px solid #E2E8F0;
@@ -216,10 +216,16 @@ def get_class_badge_html(class_name: str) -> str:
     return f'<span class="badge badge-class">🎓 Class {cls_val}</span>'
 
 
-def get_topic_badge_html(topic: str) -> str:
-    """Return an HTML badge for topic."""
-    topic_val = topic or "General"
-    return f'<span class="badge badge-topic">📂 {topic_val}</span>'
+def get_chapters_badge_html(chapter: str) -> str:
+    """Return an HTML badge for chapter."""
+    chapter_val = chapter or "Uncategorized"
+    return f'<span class="badge badge-chapter">📂 {chapter_val}</span>'
+
+
+def get_topics_badge_html(topic: str) -> str:
+    """Return an HTML badge for chapter."""
+    topic_val = topic or "Unsorted"
+    return f'<span class="badge badge-chapter">📂 {topic_val}</span>'
 
 
 def get_answer_badge_html(answer: str | None) -> str:

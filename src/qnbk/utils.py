@@ -78,7 +78,8 @@ def read_question_file(path: Path, qns_dir: Path = "data") -> dict:
     if not meta:
         meta = {}
     # Have default values for all the required metadata fields.
-    meta.setdefault("topic", "Uncategorized")
+    meta.setdefault("chapter", "Uncategorized")
+    meta.setdefault("topic", "Unsorted")
     meta.setdefault("difficulty", "Unknown")
     meta.setdefault("answer", None)
     meta.setdefault("class", "Unknown")

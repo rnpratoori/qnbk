@@ -1,13 +1,13 @@
 """Operational Dashboard and Introduction to Question Bank (qnbk)."""
 
 from qnbk.utils import is_chemistry_mode, render_chemistry_toggle
-
 from pathlib import Path
-import streamlit as st
+
 import pandas as pd
+import streamlit as st
 
 from qnbk import DEFAULT_QUESTIONS_DIR
-from qnbk.question_index import load_indexed_questions, rebuild_index
+from qnbk.question_index import load_indexed_questions
 from qnbk.styles import inject_custom_css
 
 st.set_page_config(
@@ -37,7 +37,7 @@ def main() -> None:
     )
 
     # Load questions to compute live metrics
-    q_dir = DEFAULT_QUESTIONS_DIR
+    q_dir = Path(st.text_input("Questions directory (relative to project root)", value=str(DEFAULT_QUESTIONS_DIR)))
     questions = []
     if q_dir.exists():
         questions = load_indexed_questions(str(q_dir))
@@ -46,7 +46,7 @@ def main() -> None:
     mcq_q = sum(1 for q in questions if any((q.get("options") or {}).values()))
     subj_q = total_q - mcq_q
     solved_q = sum(1 for q in questions if q.get("solution") and q["solution"].strip())
-    topics_set = {q["meta"].get("topic") for q in questions if q["meta"].get("topic")}
+    chapters_set = {q["meta"].get("chapter") for q in questions if q["meta"].get("chapter")}
     classes_set = {q["meta"].get("class") for q in questions if q["meta"].get("class")}
 
     # Top KPI Metrics Row
@@ -57,7 +57,7 @@ def main() -> None:
             <div class="metric-card">
               <div class="metric-card-label">Total Questions</div>
               <div class="metric-card-value">{total_q}</div>
-              <div class="metric-card-desc">Across {len(topics_set)} topics & {len(classes_set)} grades</div>
+              <div class="metric-card-desc">Across {len(chapters_set)} chapters & {len(classes_set)} grades</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -112,22 +112,23 @@ def main() -> None:
             chart_data.append(
                 {
                     "Class": f"Class {q['meta'].get('class') or 'Unassigned'}",
-                    "Topic": q["meta"].get("topic") or "Uncategorized",
+                    "Chapter": q["meta"].get("chapter") or "Uncategorized",
                     "Difficulty": q["meta"].get("difficulty") or "Unknown",
                 }
             )
         df = pd.DataFrame(chart_data)
 
         with chart_col1:
-            st.caption("**Questions by Topic & Class**")
-            topic_class_counts = df.groupby(["Topic", "Class"]).size().unstack(fill_value=0)
-            st.bar_chart(topic_class_counts)
+            st.caption("**Questions by Chapter & Class**")
+            chapter_class_counts = df.groupby(["Chapter", "Class"]).size().unstack(fill_value=0)
+            st.bar_chart(chapter_class_counts)
 
         with chart_col2:
             st.caption("**Questions by Difficulty**")
-            diff_counts = df["Difficulty"].value_counts()
-            st.bar_chart(diff_counts, color="#3B82F6")
-
+            order = ["Easy", "Medium", "Hard"]
+            counts = df["Difficulty"].value_counts()
+            diff_counts = {k: counts.get(k, 0) for k in order}
+            st.bar_chart(diff_counts, color="#3B82F6", sort=False)
     st.write("")
     st.write("")
 
@@ -161,7 +162,7 @@ def main() -> None:
                 <div class="action-card-icon">📦</div>
                 <div class="action-card-title">Worksheet Compilation</div>
                 <div class="action-card-text">
-                  Filter questions by class, topic, or difficulty. Select items, generate LaTeX worksheets, and compile to PDF.
+                  Filter questions by class, chapter, or difficulty. Select items, generate LaTeX worksheets, and compile to PDF.
                 </div>
               </div>
             </div>
@@ -170,7 +171,6 @@ def main() -> None:
         )
         if st.button("Go to Compiler →", key="nav_compile", use_container_width=True):
             st.switch_page("pages/2_Question_compilation.py")
-
 
     st.write("")
     st.write("---")
@@ -184,7 +184,8 @@ def main() -> None:
 
             ```markdown
             ---
-            topic: Algebra
+            chapter: Algebra
+            topic: Unsorted
             class: XI
             difficulty: Easy
             answer: B
