@@ -182,3 +182,7 @@ tests/__init__.py
 
 # Database
 questions_index.db
+chem_regular.db
+chem_regular/
+chem_resonance.db
+chem_resonance/

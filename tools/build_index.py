@@ -19,7 +19,7 @@ def main() -> None:
         "-d",
         type=str,
         default=str(DEFAULT_QUESTIONS_DIR),
-        help="Path to questions directory (default: questions_output)",
+        help="Path to questions directory (default: chem_regular)",
     )
     parser.add_argument(
         "--db-path",

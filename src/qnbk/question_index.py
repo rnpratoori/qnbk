@@ -18,7 +18,7 @@ from qnbk.utils import read_question_file
 
 def get_db_path(qdir: Path | str | None = None) -> Path:
     """Return the SQLite database path for the specified questions directory."""
-    return (Path(qdir) if qdir else DEFAULT_QUESTIONS_DIR) / "questions_index.db"
+    return (Path(qdir) if qdir else DEFAULT_QUESTIONS_DIR) / "chem_regular.db"
 
 
 def get_connection(db_path: Path | str) -> sqlite3.Connection:
