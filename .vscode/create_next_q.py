@@ -69,7 +69,8 @@ def get_active_directory(active_file, workspace_root=None):
 
 def extract_frontmatter_fields(filepath):
     fields = {
-        "topic": "Uncategorized",
+        "chapter": "Uncategorized",
+        "topic": "Unsorted",
         "class": "Unknown",
         "difficulty": "Unknown",
         "source": ""
@@ -113,6 +114,7 @@ def get_next_filename(directory):
 
 def create_template(fields):
     return f"""---
+chapter: {fields['chapter']}
 topic: {fields['topic']}
 class: {fields['class']}
 difficulty: {fields['difficulty']}
@@ -165,7 +167,8 @@ def main():
         fields = extract_frontmatter_fields(str(active_path))
     else:
         fields = {
-            "topic": "Uncategorized",
+            "chapter": "Uncategorized",
+            "topic": "Unsorted",
             "class": "Unknown",
             "difficulty": "Unknown",
             "source": "",
@@ -179,14 +182,16 @@ def main():
 
     print(f"Created {new_path}")
 
-    # Open the newly created file in the Windows VSCode instance
+    # Open the newly created file in the current VSCode window (new tab)
     try:
-        # Convert the Linux filepath to Windows format
-        res = subprocess.run(["wslpath", "-w", str(new_path)], capture_output=True, text=True, check=True)
-        windows_path = res.stdout.strip()
-
-        # Run the Windows code.exe CLI via cmd.exe, setting the CWD to C:\ to prevent UNC warnings
-        subprocess.run(["cmd.exe", "/c", "code", "-r", windows_path], cwd="/mnt/c", check=True)
+        subprocess.run(["code", "-r", str(new_path)], check=True)
+    except FileNotFoundError:
+        try:
+            res = subprocess.run(["wslpath", "-w", str(new_path)], capture_output=True, text=True, check=True)
+            windows_path = res.stdout.strip()
+            subprocess.run(["cmd.exe", "/c", "code", "-r", windows_path], cwd="/mnt/c", check=True)
+        except Exception as e:
+            print(f"Error opening file in VSCode: {e}")
     except Exception as e:
         print(f"Error opening file in VSCode: {e}")
 

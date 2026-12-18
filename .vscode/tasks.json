@@ -4,12 +4,8 @@
         {
             "label": "Create Next Question",
             "type": "process",
-            "command": "C:\\Windows\\System32\\wsl.exe",
+            "command": "/bin/bash",
             "args": [
-                "-d",
-                "Ubuntu",
-                "-e",
-                "/bin/bash",
                 "-lc",
                 "cd /home/ranga/qnbk && python3 .vscode/create_next_q.py '${file}'"
             ],
@@ -28,12 +24,8 @@
         {
             "label": "Preview Question in LaTeX",
             "type": "process",
-            "command": "C:\\Windows\\System32\\wsl.exe",
+            "command": "/bin/bash",
             "args": [
-                "-d",
-                "Ubuntu",
-                "-e",
-                "/bin/bash",
                 "-lc",
                 "cd /home/ranga/qnbk && poetry run python3 .vscode/preview_question.py '${file}'"
             ],
